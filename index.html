@@ -1,0 +1,1448 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EarnBD - আর্নিং প্ল্যাটফর্ম</title>
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;500;600;700&family=Noto+Sans+Bengali:wght@400;500;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg-primary: #050a05;
+  --bg-secondary: #0a120a;
+  --bg-card: #0d1a0d;
+  --bg-card2: #111f11;
+  --green-bright: #00ff41;
+  --green-mid: #00cc33;
+  --green-dark: #006618;
+  --green-dim: #003d0f;
+  --green-glow: rgba(0,255,65,0.15);
+  --green-glow2: rgba(0,255,65,0.08);
+  --text-primary: #e8ffe8;
+  --text-secondary: #7aff8a;
+  --text-muted: #3d7a45;
+  --border: rgba(0,255,65,0.2);
+  --border-bright: rgba(0,255,65,0.5);
+  --gold: #ffd700;
+  --red: #ff4444;
+  --shadow: 0 0 30px rgba(0,255,65,0.1);
+}
+
+* { margin:0; padding:0; box-sizing:border-box; }
+
+body {
+  font-family: 'Noto Sans Bengali', sans-serif;
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* Matrix Rain Background */
+#matrix-canvas {
+  position: fixed;
+  top: 0; left: 0;
+  width: 100%; height: 100%;
+  opacity: 0.04;
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* ===== SCREENS ===== */
+.screen {
+  display: none;
+  min-height: 100vh;
+  position: relative;
+  z-index: 1;
+}
+.screen.active { display: flex; flex-direction: column; }
+
+/* ===== AUTH SCREENS ===== */
+.auth-screen {
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: radial-gradient(ellipse at center, #0d200d 0%, #050a05 70%);
+}
+
+.auth-logo {
+  text-align: center;
+  margin-bottom: 32px;
+  animation: fadeDown 0.8s ease;
+}
+
+.auth-logo .logo-icon {
+  font-size: 56px;
+  display: block;
+  animation: pulse-glow 2s infinite;
+  filter: drop-shadow(0 0 20px var(--green-bright));
+}
+
+.auth-logo h1 {
+  font-family: 'Rajdhani', sans-serif;
+  font-size: 36px;
+  font-weight: 700;
+  color: var(--green-bright);
+  letter-spacing: 4px;
+  text-shadow: 0 0 20px var(--green-bright);
+}
+
+.auth-logo p {
+  font-size: 13px;
+  color: var(--text-muted);
+  letter-spacing: 2px;
+  margin-top: 4px;
+}
+
+.auth-card {
+  width: 100%;
+  max-width: 420px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 32px;
+  box-shadow: var(--shadow), inset 0 0 60px rgba(0,255,65,0.03);
+  animation: fadeUp 0.8s ease;
+  position: relative;
+  overflow: hidden;
+}
+
+.auth-card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, var(--green-bright), transparent);
+  animation: shimmer 3s infinite;
+}
+
+.auth-card h2 {
+  font-family: 'Rajdhani', sans-serif;
+  font-size: 24px;
+  font-weight: 700;
+  margin-bottom: 24px;
+  color: var(--text-primary);
+  letter-spacing: 1px;
+}
+
+.form-group {
+  margin-bottom: 18px;
+}
+
+.form-group label {
+  display: block;
+  font-size: 13px;
+  color: var(--text-secondary);
+  margin-bottom: 8px;
+  letter-spacing: 0.5px;
+}
+
+.form-group input {
+  width: 100%;
+  background: var(--bg-secondary);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 13px 16px;
+  color: var(--text-primary);
+  font-size: 15px;
+  font-family: inherit;
+  transition: all 0.3s;
+  outline: none;
+}
+
+.form-group input:focus {
+  border-color: var(--green-bright);
+  box-shadow: 0 0 0 3px var(--green-glow);
+  background: #0d1f0d;
+}
+
+.form-group input::placeholder { color: var(--text-muted); }
+
+.btn-primary {
+  width: 100%;
+  background: linear-gradient(135deg, var(--green-dark), var(--green-mid));
+  border: 1px solid var(--green-mid);
+  color: #000;
+  font-weight: 700;
+  font-size: 16px;
+  font-family: 'Rajdhani', sans-serif;
+  letter-spacing: 2px;
+  padding: 14px;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: all 0.3s;
+  margin-top: 8px;
+  position: relative;
+  overflow: hidden;
+}
+
+.btn-primary:hover {
+  background: linear-gradient(135deg, var(--green-mid), var(--green-bright));
+  transform: translateY(-2px);
+  box-shadow: 0 8px 25px rgba(0,255,65,0.3);
+}
+
+.btn-primary:active { transform: translateY(0); }
+
+.auth-switch {
+  text-align: center;
+  margin-top: 20px;
+  font-size: 14px;
+  color: var(--text-muted);
+}
+
+.auth-switch a {
+  color: var(--green-bright);
+  cursor: pointer;
+  text-decoration: none;
+  font-weight: 600;
+}
+
+.auth-switch a:hover { text-shadow: 0 0 10px var(--green-bright); }
+
+/* ===== MAIN APP ===== */
+.app-screen {
+  background: var(--bg-primary);
+  padding-bottom: 70px;
+}
+
+/* Top Bar */
+.topbar {
+  background: var(--bg-card);
+  border-bottom: 1px solid var(--border);
+  padding: 12px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  box-shadow: 0 2px 20px rgba(0,0,0,0.5);
+}
+
+.topbar-logo {
+  font-family: 'Rajdhani', sans-serif;
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--green-bright);
+  letter-spacing: 2px;
+  text-shadow: 0 0 10px var(--green-bright);
+}
+
+.topbar-balance {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--bg-secondary);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  padding: 6px 14px;
+}
+
+.topbar-balance .coin { font-size: 16px; }
+.topbar-balance .amount {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 15px;
+  color: var(--gold);
+  font-weight: 700;
+}
+
+.topbar-avatar {
+  width: 36px; height: 36px;
+  background: var(--green-dim);
+  border: 2px solid var(--green-mid);
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 18px;
+  cursor: pointer;
+  transition: all 0.3s;
+}
+.topbar-avatar:hover { box-shadow: 0 0 12px var(--green-bright); }
+
+/* Content */
+.content { padding: 16px; }
+
+/* Welcome Banner */
+.welcome-banner {
+  background: linear-gradient(135deg, var(--bg-card2), #0a1f0a);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 20px;
+  margin-bottom: 16px;
+  position: relative;
+  overflow: hidden;
+}
+
+.welcome-banner::after {
+  content: '৳';
+  position: absolute;
+  right: -10px; top: -20px;
+  font-size: 120px;
+  color: rgba(0,255,65,0.04);
+  font-family: 'Rajdhani', sans-serif;
+}
+
+.welcome-banner h3 {
+  font-size: 14px;
+  color: var(--text-muted);
+  margin-bottom: 4px;
+}
+
+.welcome-banner .balance-big {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 36px;
+  color: var(--green-bright);
+  font-weight: 700;
+  text-shadow: 0 0 20px rgba(0,255,65,0.5);
+  letter-spacing: 2px;
+}
+
+.welcome-banner .balance-sub {
+  font-size: 13px;
+  color: var(--text-muted);
+  margin-top: 4px;
+}
+
+.stats-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-top: 16px;
+}
+
+.stat-item {
+  background: var(--bg-secondary);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 12px;
+  text-align: center;
+}
+
+.stat-item .stat-val {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 18px;
+  color: var(--gold);
+  font-weight: 700;
+}
+
+.stat-item .stat-label {
+  font-size: 11px;
+  color: var(--text-muted);
+  margin-top: 2px;
+}
+
+/* Section Title */
+.section-title {
+  font-family: 'Rajdhani', sans-serif;
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--text-secondary);
+  letter-spacing: 1px;
+  margin: 20px 0 12px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.section-title::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--border);
+}
+
+/* Task Cards */
+.task-list { display: flex; flex-direction: column; gap: 10px; }
+
+.task-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 16px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  cursor: pointer;
+  transition: all 0.3s;
+  position: relative;
+  overflow: hidden;
+}
+
+.task-card:hover {
+  border-color: var(--green-mid);
+  transform: translateX(4px);
+  box-shadow: var(--shadow);
+}
+
+.task-card.completed {
+  opacity: 0.5;
+  border-color: rgba(0,255,65,0.1);
+}
+
+.task-card.completed::after {
+  content: '✓ DONE';
+  position: absolute;
+  right: 16px;
+  font-family: 'Rajdhani', sans-serif;
+  font-size: 12px;
+  color: var(--green-mid);
+  letter-spacing: 1px;
+}
+
+.task-icon {
+  width: 48px; height: 48px;
+  background: var(--bg-secondary);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 24px;
+  flex-shrink: 0;
+}
+
+.task-info { flex: 1; }
+
+.task-info h4 {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--text-primary);
+  margin-bottom: 4px;
+}
+
+.task-info p {
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.task-reward {
+  text-align: right;
+  flex-shrink: 0;
+}
+
+.task-reward .amount {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 16px;
+  color: var(--gold);
+  font-weight: 700;
+}
+
+.task-reward .unit {
+  font-size: 10px;
+  color: var(--text-muted);
+}
+
+/* Referral Card */
+.referral-card {
+  background: linear-gradient(135deg, #0a1f0a, #0d260d);
+  border: 1px solid var(--green-dark);
+  border-radius: 16px;
+  padding: 20px;
+  margin-bottom: 10px;
+}
+
+.referral-card h4 {
+  font-family: 'Rajdhani', sans-serif;
+  font-size: 20px;
+  color: var(--green-bright);
+  margin-bottom: 8px;
+}
+
+.referral-card p {
+  font-size: 13px;
+  color: var(--text-muted);
+  margin-bottom: 16px;
+}
+
+.referral-code-box {
+  background: var(--bg-primary);
+  border: 1px dashed var(--green-mid);
+  border-radius: 10px;
+  padding: 12px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.referral-code {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 20px;
+  color: var(--green-bright);
+  letter-spacing: 3px;
+}
+
+.copy-btn {
+  background: var(--green-dark);
+  border: 1px solid var(--green-mid);
+  color: var(--green-bright);
+  padding: 6px 14px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 13px;
+  font-family: 'Rajdhani', sans-serif;
+  font-weight: 600;
+  letter-spacing: 1px;
+  transition: all 0.3s;
+}
+
+.copy-btn:hover { background: var(--green-mid); color: #000; }
+
+/* Withdraw Screen */
+.withdraw-methods {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-bottom: 20px;
+}
+
+.method-card {
+  background: var(--bg-card);
+  border: 2px solid var(--border);
+  border-radius: 14px;
+  padding: 16px;
+  text-align: center;
+  cursor: pointer;
+  transition: all 0.3s;
+}
+
+.method-card:hover, .method-card.active {
+  border-color: var(--green-bright);
+  background: var(--bg-card2);
+  box-shadow: 0 0 20px rgba(0,255,65,0.15);
+}
+
+.method-card .method-logo {
+  font-size: 28px;
+  margin-bottom: 8px;
+  display: block;
+}
+
+.method-card .method-name {
+  font-family: 'Rajdhani', sans-serif;
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--text-primary);
+  letter-spacing: 1px;
+}
+
+.method-card .method-charge {
+  font-size: 11px;
+  color: var(--text-muted);
+  margin-top: 4px;
+}
+
+/* Bkash */
+.method-card[data-method="bkash"] .method-logo { filter: hue-rotate(280deg) saturate(2); }
+
+.withdraw-form {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 20px;
+}
+
+.withdraw-form h4 {
+  font-family: 'Rajdhani', sans-serif;
+  font-size: 18px;
+  margin-bottom: 16px;
+  color: var(--text-secondary);
+}
+
+/* Profile Screen */
+.profile-header {
+  background: linear-gradient(135deg, var(--bg-card2), #061206);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 24px;
+  text-align: center;
+  margin-bottom: 16px;
+  position: relative;
+}
+
+.profile-avatar {
+  width: 80px; height: 80px;
+  background: var(--green-dim);
+  border: 3px solid var(--green-mid);
+  border-radius: 50%;
+  margin: 0 auto 12px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 40px;
+  box-shadow: 0 0 20px rgba(0,255,65,0.3);
+}
+
+.profile-name {
+  font-family: 'Rajdhani', sans-serif;
+  font-size: 24px;
+  font-weight: 700;
+  color: var(--text-primary);
+  letter-spacing: 1px;
+}
+
+.profile-uid {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 12px;
+  color: var(--text-muted);
+  margin-top: 4px;
+}
+
+.level-badge {
+  display: inline-block;
+  background: linear-gradient(135deg, var(--green-dark), var(--green-mid));
+  color: #000;
+  font-family: 'Rajdhani', sans-serif;
+  font-weight: 700;
+  font-size: 13px;
+  padding: 4px 14px;
+  border-radius: 20px;
+  margin-top: 8px;
+  letter-spacing: 1px;
+}
+
+.profile-stats {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+.profile-stat {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 14px 10px;
+  text-align: center;
+}
+
+.profile-stat .val {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 18px;
+  color: var(--green-bright);
+}
+
+.profile-stat .lbl {
+  font-size: 11px;
+  color: var(--text-muted);
+  margin-top: 3px;
+}
+
+.profile-menu { display: flex; flex-direction: column; gap: 8px; }
+
+.profile-menu-item {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 14px 16px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  cursor: pointer;
+  transition: all 0.3s;
+}
+
+.profile-menu-item:hover {
+  border-color: var(--green-mid);
+  transform: translateX(4px);
+}
+
+.profile-menu-item .icon { font-size: 20px; width: 28px; }
+.profile-menu-item .label { flex: 1; font-size: 15px; color: var(--text-primary); }
+.profile-menu-item .arrow { color: var(--text-muted); }
+
+/* History Screen */
+.history-list { display: flex; flex-direction: column; gap: 8px; }
+
+.history-item {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 14px 16px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.history-icon {
+  width: 40px; height: 40px;
+  background: var(--bg-secondary);
+  border-radius: 10px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 20px;
+  flex-shrink: 0;
+}
+
+.history-info { flex: 1; }
+.history-info h4 { font-size: 14px; font-weight: 600; color: var(--text-primary); }
+.history-info p { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+
+.history-amount {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.history-amount.positive { color: var(--green-bright); }
+.history-amount.negative { color: var(--red); }
+
+/* Bottom Nav */
+.bottom-nav {
+  position: fixed;
+  bottom: 0; left: 0; right: 0;
+  background: var(--bg-card);
+  border-top: 1px solid var(--border);
+  display: flex;
+  z-index: 200;
+  box-shadow: 0 -4px 20px rgba(0,0,0,0.5);
+}
+
+.nav-item {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 10px 4px;
+  cursor: pointer;
+  transition: all 0.3s;
+  border-top: 2px solid transparent;
+}
+
+.nav-item.active {
+  border-top-color: var(--green-bright);
+}
+
+.nav-item.active .nav-icon { filter: drop-shadow(0 0 6px var(--green-bright)); }
+.nav-item.active .nav-label { color: var(--green-bright); }
+
+.nav-icon { font-size: 22px; margin-bottom: 3px; }
+.nav-label { font-size: 11px; color: var(--text-muted); font-family: 'Rajdhani', sans-serif; letter-spacing: 0.5px; }
+
+/* Footer Developer */
+.developer-footer {
+  text-align: center;
+  padding: 20px 16px;
+  border-top: 1px solid var(--border);
+  margin-top: 20px;
+}
+
+.developer-footer p {
+  font-size: 11px;
+  color: var(--text-muted);
+  letter-spacing: 1px;
+}
+
+.developer-footer .dev-name {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 13px;
+  color: var(--green-mid);
+  letter-spacing: 3px;
+  margin-top: 4px;
+  text-shadow: 0 0 8px rgba(0,204,51,0.5);
+}
+
+/* Ad Banner */
+.ad-banner {
+  background: linear-gradient(135deg, #0f0f1a, #1a0f1a);
+  border: 1px solid rgba(100,0,200,0.3);
+  border-radius: 12px;
+  padding: 14px 16px;
+  margin-bottom: 12px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  cursor: pointer;
+  position: relative;
+  overflow: hidden;
+}
+
+.ad-banner::before {
+  content: 'AD';
+  position: absolute;
+  top: 6px; right: 8px;
+  font-size: 9px;
+  color: rgba(255,255,255,0.3);
+  letter-spacing: 1px;
+}
+
+.ad-banner .ad-icon { font-size: 28px; }
+
+.ad-banner .ad-info h4 {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.ad-banner .ad-info p {
+  font-size: 12px;
+  color: #8888aa;
+}
+
+.ad-banner .ad-reward {
+  margin-left: auto;
+  background: rgba(100,0,200,0.2);
+  border: 1px solid rgba(150,50,255,0.3);
+  border-radius: 8px;
+  padding: 6px 12px;
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 14px;
+  color: #cc88ff;
+  font-weight: 700;
+}
+
+/* Animations */
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(30px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes fadeDown {
+  from { opacity: 0; transform: translateY(-20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes pulse-glow {
+  0%, 100% { filter: drop-shadow(0 0 10px var(--green-bright)); }
+  50% { filter: drop-shadow(0 0 25px var(--green-bright)) drop-shadow(0 0 50px var(--green-bright)); }
+}
+
+@keyframes shimmer {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+
+@keyframes slideIn {
+  from { opacity: 0; transform: translateX(20px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+
+.screen.active .content > * {
+  animation: slideIn 0.4s ease forwards;
+}
+
+/* Toast */
+.toast {
+  position: fixed;
+  bottom: 90px; left: 50%; transform: translateX(-50%) translateY(20px);
+  background: var(--bg-card);
+  border: 1px solid var(--green-mid);
+  color: var(--green-bright);
+  padding: 12px 24px;
+  border-radius: 30px;
+  font-size: 14px;
+  font-family: 'Rajdhani', sans-serif;
+  letter-spacing: 1px;
+  z-index: 9999;
+  opacity: 0;
+  transition: all 0.3s;
+  white-space: nowrap;
+  box-shadow: 0 0 20px rgba(0,255,65,0.2);
+}
+
+.toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+/* Scrollbar */
+::-webkit-scrollbar { width: 4px; }
+::-webkit-scrollbar-track { background: var(--bg-primary); }
+::-webkit-scrollbar-thumb { background: var(--green-dark); border-radius: 2px; }
+
+/* Loading */
+.loading-overlay {
+  position: fixed; inset: 0;
+  background: var(--bg-primary);
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  z-index: 9999;
+  transition: opacity 0.5s;
+}
+
+.loading-overlay.hide { opacity: 0; pointer-events: none; }
+
+.loading-logo {
+  font-family: 'Rajdhani', sans-serif;
+  font-size: 48px;
+  font-weight: 700;
+  color: var(--green-bright);
+  letter-spacing: 6px;
+  text-shadow: 0 0 30px var(--green-bright);
+  animation: pulse-glow 1s infinite;
+}
+
+.loading-bar-wrap {
+  width: 200px;
+  height: 3px;
+  background: var(--bg-card2);
+  border-radius: 3px;
+  margin-top: 24px;
+  overflow: hidden;
+}
+
+.loading-bar {
+  height: 100%;
+  background: var(--green-bright);
+  border-radius: 3px;
+  animation: loadbar 2s ease forwards;
+  box-shadow: 0 0 10px var(--green-bright);
+}
+
+@keyframes loadbar {
+  from { width: 0; }
+  to { width: 100%; }
+}
+
+.loading-text {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 12px;
+  color: var(--text-muted);
+  margin-top: 12px;
+  letter-spacing: 2px;
+}
+</style>
+</head>
+<body>
+
+<canvas id="matrix-canvas"></canvas>
+
+<!-- Loading -->
+<div class="loading-overlay" id="loadingOverlay">
+  <div class="loading-logo">EARNBD</div>
+  <div class="loading-bar-wrap"><div class="loading-bar"></div></div>
+  <div class="loading-text">INITIALIZING...</div>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<!-- LOGIN SCREEN -->
+<div class="screen auth-screen active" id="loginScreen">
+  <div class="auth-logo">
+    <span class="logo-icon">💰</span>
+    <h1>EARNBD</h1>
+    <p>EARN MONEY ONLINE</p>
+  </div>
+  <div class="auth-card">
+    <h2>স্বাগতম! 👋</h2>
+    <div class="form-group">
+      <label>ইমেইল / ফোন নম্বর</label>
+      <input type="text" placeholder="আপনার ইমেইল লিখুন" id="loginEmail">
+    </div>
+    <div class="form-group">
+      <label>পাসওয়ার্ড</label>
+      <input type="password" placeholder="পাসওয়ার্ড লিখুন" id="loginPass">
+    </div>
+    <button class="btn-primary" onclick="doLogin()">লগ ইন করুন →</button>
+    <div class="auth-switch">
+      অ্যাকাউন্ট নেই? <a onclick="showScreen('registerScreen')">রেজিস্ট্রেশন করুন</a>
+    </div>
+  </div>
+</div>
+
+<!-- REGISTER SCREEN -->
+<div class="screen auth-screen" id="registerScreen">
+  <div class="auth-logo">
+    <span class="logo-icon">🚀</span>
+    <h1>EARNBD</h1>
+    <p>JOIN & START EARNING</p>
+  </div>
+  <div class="auth-card">
+    <h2>নতুন অ্যাকাউন্ট</h2>
+    <div class="form-group">
+      <label>পূর্ণ নাম</label>
+      <input type="text" placeholder="আপনার নাম লিখুন" id="regName">
+    </div>
+    <div class="form-group">
+      <label>ফোন নম্বর</label>
+      <input type="tel" placeholder="01XXXXXXXXX" id="regPhone">
+    </div>
+    <div class="form-group">
+      <label>ইমেইল</label>
+      <input type="email" placeholder="email@example.com" id="regEmail">
+    </div>
+    <div class="form-group">
+      <label>পাসওয়ার্ড</label>
+      <input type="password" placeholder="শক্তিশালী পাসওয়ার্ড দিন" id="regPass">
+    </div>
+    <div class="form-group">
+      <label>রেফারেল কোড (ঐচ্ছিক)</label>
+      <input type="text" placeholder="রেফারেল কোড থাকলে দিন" id="regRef">
+    </div>
+    <button class="btn-primary" onclick="doRegister()">অ্যাকাউন্ট তৈরি করুন →</button>
+    <div class="auth-switch">
+      ইতিমধ্যে অ্যাকাউন্ট আছে? <a onclick="showScreen('loginScreen')">লগ ইন করুন</a>
+    </div>
+  </div>
+</div>
+
+<!-- MAIN APP SCREEN -->
+<div class="screen app-screen" id="appScreen">
+
+  <!-- Topbar -->
+  <div class="topbar">
+    <div class="topbar-logo">💰 EARNBD</div>
+    <div class="topbar-balance">
+      <span class="coin">🪙</span>
+      <span class="amount" id="balanceDisplay">৳125.50</span>
+    </div>
+    <div class="topbar-avatar" onclick="switchTab('profile')">👤</div>
+  </div>
+
+  <!-- HOME TAB -->
+  <div class="content" id="tabHome">
+    <!-- Welcome Banner -->
+    <div class="welcome-banner">
+      <h3>আপনার মোট আয়</h3>
+      <div class="balance-big" id="mainBalance">৳ 125.50</div>
+      <div class="balance-sub">আজকের আয়: ৳12.00 • এই মাসে: ৳89.50</div>
+      <div class="stats-row">
+        <div class="stat-item">
+          <div class="stat-val">47</div>
+          <div class="stat-label">টাস্ক সম্পন্ন</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-val" style="color:var(--green-bright)">12</div>
+          <div class="stat-label">রেফারেল</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Ad Banner (AppLovin style) -->
+    <div class="ad-banner" onclick="watchAd()">
+      <span class="ad-icon">▶️</span>
+      <div class="ad-info">
+        <h4>ভিডিও দেখুন, টাকা কমান!</h4>
+        <p>AppLovin Ads • 30 সেকেন্ড</p>
+      </div>
+      <div class="ad-reward">+৳2.00</div>
+    </div>
+
+    <!-- Daily Tasks -->
+    <div class="section-title">📋 আজকের টাস্ক</div>
+    <div class="task-list">
+      <div class="task-card" onclick="completeTask(this, 5)">
+        <div class="task-icon">▶️</div>
+        <div class="task-info">
+          <h4>ভিডিও বিজ্ঞাপন দেখুন</h4>
+          <p>৩০ সেকেন্ডের ভিডিও দেখুন</p>
+        </div>
+        <div class="task-reward">
+          <div class="amount">৳5.00</div>
+          <div class="unit">প্রতিটি</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Referral -->
+    <div class="section-title">🔗 রেফারেল প্রোগ্রাম</div>
+    <div class="referral-card">
+      <h4>বন্ধু আনুন, টাকা কামান!</h4>
+      <p>প্রতিটি রেফারেলে ৳20.00 বোনাস পাবেন। বন্ধু প্রথম উইথড্র করলে আরও ৳10.00 পাবেন।</p>
+      <div class="referral-code-box">
+        <span class="referral-code" id="refCode">HN2024</span>
+        <button class="copy-btn" onclick="copyRef()">কপি করুন</button>
+      </div>
+    </div>
+
+    <div class="developer-footer">
+      <p>Developed by</p>
+      <div class="dev-name">HANIF SHEIKH</div>
+    </div>
+  </div>
+
+  <!-- TASKS TAB -->
+  <div class="content" id="tabTasks" style="display:none">
+    <div class="section-title">⚡ সব টাস্ক</div>
+
+    <div class="ad-banner" onclick="watchAd()">
+      <span class="ad-icon">🎬</span>
+      <div class="ad-info">
+        <h4>প্রিমিয়াম অ্যাড দেখুন</h4>
+        <p>বিশেষ বোনাস অফার</p>
+      </div>
+      <div class="ad-reward">+৳5.00</div>
+    </div>
+
+    <div class="task-list">
+      <div class="task-card" onclick="completeTask(this, 5)">
+        <div class="task-icon">▶️</div>
+        <div class="task-info">
+          <h4>ভিডিও বিজ্ঞাপন দেখুন</h4>
+          <p>৩০ সেকেন্ডের ভিডিও দেখুন</p>
+        </div>
+        <div class="task-reward"><div class="amount">৳5.00</div><div class="unit">প্রতিটি</div></div>
+      </div>
+    </div>
+
+    <div class="developer-footer">
+      <p>Developed by</p>
+      <div class="dev-name">HANIF SHEIKH</div>
+    </div>
+  </div>
+
+  <!-- WITHDRAW TAB -->
+  <div class="content" id="tabWithdraw" style="display:none">
+    <div class="welcome-banner" style="margin-bottom:16px">
+      <h3>উইথড্রযোগ্য ব্যালেন্স</h3>
+      <div class="balance-big">৳ 125.50</div>
+      <div class="balance-sub">সর্বনিম্ন উইথড্র: ৳50.00</div>
+    </div>
+
+    <div class="section-title">💳 পেমেন্ট মেথড</div>
+    <div class="withdraw-methods">
+      <div class="method-card active" data-method="bkash" onclick="selectMethod(this)">
+        <span class="method-logo">🩷</span>
+        <div class="method-name">bKash</div>
+        <div class="method-charge">চার্জ: ১.৫%</div>
+      </div>
+      <div class="method-card" data-method="nagad" onclick="selectMethod(this)">
+        <span class="method-logo">🧡</span>
+        <div class="method-name">Nagad</div>
+        <div class="method-charge">চার্জ: ১%</div>
+      </div>
+      <div class="method-card" data-method="rocket" onclick="selectMethod(this)">
+        <span class="method-logo">🚀</span>
+        <div class="method-name">Rocket</div>
+        <div class="method-charge">চার্জ: ১.৫%</div>
+      </div>
+      <div class="method-card" data-method="upay" onclick="selectMethod(this)">
+        <span class="method-logo">🔵</span>
+        <div class="method-name">Upay</div>
+        <div class="method-charge">চার্জ: ১%</div>
+      </div>
+      <div class="method-card" data-method="binance" onclick="selectMethod(this)" style="grid-column: 1/-1">
+        <span class="method-logo">🟡</span>
+        <div class="method-name">Binance USDT</div>
+        <div class="method-charge">TRC20 / BEP20 • চার্জ: ১ USDT</div>
+      </div>
+    </div>
+
+    <div class="withdraw-form">
+      <h4>উইথড্র করুন</h4>
+      <div class="form-group">
+        <label id="accountLabel">bKash নম্বর</label>
+        <input type="text" placeholder="01XXXXXXXXX" id="withdrawAccount">
+      </div>
+      <div class="form-group">
+        <label>পরিমাণ (টাকা)</label>
+        <input type="number" placeholder="সর্বনিম্ন ৳50" id="withdrawAmount">
+      </div>
+      <button class="btn-primary" onclick="doWithdraw()">উইথড্র রিকোয়েস্ট পাঠান →</button>
+    </div>
+
+    <div class="developer-footer">
+      <p>Developed by</p>
+      <div class="dev-name">HANIF SHEIKH</div>
+    </div>
+  </div>
+
+  <!-- HISTORY TAB -->
+  <div class="content" id="tabHistory" style="display:none">
+    <div class="section-title">📊 লেনদেনের ইতিহাস</div>
+    <div class="history-list" id="historyList">
+      <div class="history-item">
+        <div class="history-icon">▶️</div>
+        <div class="history-info">
+          <h4>ভিডিও টাস্ক সম্পন্ন</h4>
+          <p>আজ • ১০:৩০ AM</p>
+        </div>
+        <div class="history-amount positive">+৳5.00</div>
+      </div>
+      <div class="history-item">
+        <div class="history-icon">🔗</div>
+        <div class="history-info">
+          <h4>রেফারেল বোনাস</h4>
+          <p>গতকাল • ৩:১৫ PM</p>
+        </div>
+        <div class="history-amount positive">+৳20.00</div>
+      </div>
+      <div class="history-item">
+        <div class="history-icon">💸</div>
+        <div class="history-info">
+          <h4>বিকাশে উইথড্র</h4>
+          <p>০১/০১/২০২৫ • সম্পন্ন</p>
+        </div>
+        <div class="history-amount negative">-৳100.00</div>
+      </div>
+      <div class="history-item">
+        <div class="history-icon">📝</div>
+        <div class="history-info">
+          <h4>সার্ভে সম্পন্ন</h4>
+          <p>৩১/১২/২০২৪</p>
+        </div>
+        <div class="history-amount positive">+৳3.00</div>
+      </div>
+      <div class="history-item">
+        <div class="history-icon">📱</div>
+        <div class="history-info">
+          <h4>অ্যাপ ডাউনলোড টাস্ক</h4>
+          <p>৩০/১২/২০২৪</p>
+        </div>
+        <div class="history-amount positive">+৳10.00</div>
+      </div>
+      <div class="history-item">
+        <div class="history-icon">🔗</div>
+        <div class="history-info">
+          <h4>রেফারেল বোনাস</h4>
+          <p>২৯/১২/২০২৪</p>
+        </div>
+        <div class="history-amount positive">+৳20.00</div>
+      </div>
+    </div>
+
+    <div class="developer-footer">
+      <p>Developed by</p>
+      <div class="dev-name">HANIF SHEIKH</div>
+    </div>
+  </div>
+
+  <!-- PROFILE TAB -->
+  <div class="content" id="tabProfile" style="display:none">
+    <div class="profile-header">
+      <div class="profile-avatar">👤</div>
+      <div class="profile-name" id="profileName">Hanif Sheikh</div>
+      <div class="profile-uid">UID: #EBD-20240001</div>
+      <div class="level-badge">⭐ GOLD MEMBER</div>
+    </div>
+
+    <div class="profile-stats">
+      <div class="profile-stat">
+        <div class="val">৳125</div>
+        <div class="lbl">মোট আয়</div>
+      </div>
+      <div class="profile-stat">
+        <div class="val">47</div>
+        <div class="lbl">টাস্ক</div>
+      </div>
+      <div class="profile-stat">
+        <div class="val">12</div>
+        <div class="lbl">রেফারেল</div>
+      </div>
+    </div>
+
+    <div class="profile-menu">
+      <div class="profile-menu-item" onclick="showToast('প্রোফাইল এডিট খুলছে...')">
+        <span class="icon">✏️</span>
+        <span class="label">প্রোফাইল এডিট</span>
+        <span class="arrow">›</span>
+      </div>
+      <div class="profile-menu-item" onclick="switchTab('withdraw')">
+        <span class="icon">💳</span>
+        <span class="label">পেমেন্ট সেটিং</span>
+        <span class="arrow">›</span>
+      </div>
+      <div class="profile-menu-item" onclick="switchTab('history')">
+        <span class="icon">📊</span>
+        <span class="label">লেনদেনের ইতিহাস</span>
+        <span class="arrow">›</span>
+      </div>
+      <div class="profile-menu-item" onclick="showToast('সাপোর্টে যোগাযোগ করুন')">
+        <span class="icon">🎧</span>
+        <span class="label">সাপোর্ট</span>
+        <span class="arrow">›</span>
+      </div>
+      <div class="profile-menu-item" onclick="showToast('শেয়ার লিংক কপি হয়েছে!')">
+        <span class="icon">🔗</span>
+        <span class="label">বন্ধুদের রেফার করুন</span>
+        <span class="arrow">›</span>
+      </div>
+      <div class="profile-menu-item" onclick="doLogout()" style="border-color: rgba(255,68,68,0.2)">
+        <span class="icon">🚪</span>
+        <span class="label" style="color: var(--red)">লগ আউট</span>
+        <span class="arrow">›</span>
+      </div>
+    </div>
+
+    <div class="developer-footer">
+      <p>Developed by</p>
+      <div class="dev-name">HANIF SHEIKH</div>
+    </div>
+  </div>
+
+  <!-- Bottom Nav -->
+  <div class="bottom-nav">
+    <div class="nav-item active" id="navHome" onclick="switchTab('home')">
+      <span class="nav-icon">🏠</span>
+      <span class="nav-label">HOME</span>
+    </div>
+    <div class="nav-item" id="navTasks" onclick="switchTab('tasks')">
+      <span class="nav-icon">📋</span>
+      <span class="nav-label">TASKS</span>
+    </div>
+    <div class="nav-item" id="navWithdraw" onclick="switchTab('withdraw')">
+      <span class="nav-icon">💸</span>
+      <span class="nav-label">WITHDRAW</span>
+    </div>
+    <div class="nav-item" id="navHistory" onclick="switchTab('history')">
+      <span class="nav-icon">📊</span>
+      <span class="nav-label">HISTORY</span>
+    </div>
+    <div class="nav-item" id="navProfile" onclick="switchTab('profile')">
+      <span class="nav-icon">👤</span>
+      <span class="nav-label">PROFILE</span>
+    </div>
+  </div>
+
+</div>
+
+<script>
+// Matrix Rain
+const canvas = document.getElementById('matrix-canvas');
+const ctx = canvas.getContext('2d');
+canvas.width = window.innerWidth;
+canvas.height = window.innerHeight;
+const chars = '0123456789ABCDEF৳৩৪৫৬৭৮৯০';
+const fontSize = 14;
+const cols = Math.floor(canvas.width / fontSize);
+const drops = Array(cols).fill(1);
+
+function drawMatrix() {
+  ctx.fillStyle = 'rgba(5,10,5,0.05)';
+  ctx.fillRect(0,0,canvas.width,canvas.height);
+  ctx.fillStyle = '#00ff41';
+  ctx.font = fontSize + 'px Share Tech Mono, monospace';
+  drops.forEach((y, i) => {
+    const char = chars[Math.floor(Math.random() * chars.length)];
+    ctx.fillText(char, i * fontSize, y * fontSize);
+    if (y * fontSize > canvas.height && Math.random() > 0.975) drops[i] = 0;
+    drops[i]++;
+  });
+}
+setInterval(drawMatrix, 60);
+
+// State
+let balance = 125.50;
+
+// Loading
+window.addEventListener('load', () => {
+  setTimeout(() => {
+    document.getElementById('loadingOverlay').classList.add('hide');
+  }, 2200);
+});
+
+// Screen Management
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo(0,0);
+}
+
+// Login
+function doLogin() {
+  const email = document.getElementById('loginEmail').value;
+  const pass = document.getElementById('loginPass').value;
+  if (!email || !pass) { showToast('⚠️ সব তথ্য পূরণ করুন!'); return; }
+  showToast('✅ লগ ইন সফল হয়েছে!');
+  setTimeout(() => showScreen('appScreen'), 1000);
+}
+
+// Register
+function doRegister() {
+  const name = document.getElementById('regName').value;
+  const phone = document.getElementById('regPhone').value;
+  if (!name || !phone) { showToast('⚠️ সব তথ্য পূরণ করুন!'); return; }
+  document.getElementById('profileName').textContent = name;
+  showToast('🎉 অ্যাকাউন্ট তৈরি সফল!');
+  setTimeout(() => showScreen('appScreen'), 1000);
+}
+
+// Logout
+function doLogout() {
+  showToast('লগ আউট হচ্ছে...');
+  setTimeout(() => showScreen('loginScreen'), 1000);
+}
+
+// Tabs
+function switchTab(tab) {
+  const tabs = ['Home','Tasks','Withdraw','History','Profile'];
+  tabs.forEach(t => {
+    document.getElementById('tab'+t).style.display = 'none';
+    document.getElementById('nav'+t).classList.remove('active');
+  });
+  const key = tab.charAt(0).toUpperCase() + tab.slice(1);
+  document.getElementById('tab'+key).style.display = 'block';
+  document.getElementById('nav'+key).classList.add('active');
+  window.scrollTo(0,0);
+}
+
+// Task Complete
+function completeTask(card, amount) {
+  if (card.classList.contains('completed')) {
+    showToast('⚠️ এই টাস্ক ইতিমধ্যে সম্পন্ন!');
+    return;
+  }
+  card.classList.add('completed');
+  balance += amount;
+  updateBalance();
+  showToast('🎉 টাস্ক সম্পন্ন! +৳' + amount.toFixed(2) + ' যোগ হয়েছে');
+
+  // Add to history
+  const list = document.getElementById('historyList');
+  const item = document.createElement('div');
+  item.className = 'history-item';
+  item.innerHTML = `
+    <div class="history-icon">✅</div>
+    <div class="history-info">
+      <h4>টাস্ক সম্পন্ন</h4>
+      <p>এইমাত্র</p>
+    </div>
+    <div class="history-amount positive">+৳${amount.toFixed(2)}</div>
+  `;
+  list.prepend(item);
+}
+
+// Watch Ad
+function watchAd() {
+  showToast('📺 বিজ্ঞাপন লোড হচ্ছে...');
+  setTimeout(() => {
+    balance += 2;
+    updateBalance();
+    showToast('✅ বিজ্ঞাপন দেখা শেষ! +৳2.00 পেয়েছেন');
+  }, 2000);
+}
+
+// Update Balance
+function updateBalance() {
+  const fmt = '৳ ' + balance.toFixed(2);
+  document.getElementById('mainBalance').textContent = fmt;
+  document.getElementById('balanceDisplay').textContent = '৳' + balance.toFixed(2);
+}
+
+// Copy Referral
+function copyRef() {
+  const code = document.getElementById('refCode').textContent;
+  navigator.clipboard.writeText(code).catch(() => {});
+  showToast('✅ রেফারেল কোড কপি হয়েছে: ' + code);
+}
+
+// Method Select
+function selectMethod(card) {
+  document.querySelectorAll('.method-card').forEach(c => c.classList.remove('active'));
+  card.classList.add('active');
+  const methods = {
+    bkash: 'bKash নম্বর',
+    nagad: 'Nagad নম্বর',
+    rocket: 'Rocket নম্বর',
+    upay: 'Upay নম্বর',
+    binance: 'Binance UID / Wallet Address'
+  };
+  document.getElementById('accountLabel').textContent = methods[card.dataset.method] || 'অ্যাকাউন্ট নম্বর';
+}
+
+// Withdraw
+function doWithdraw() {
+  const account = document.getElementById('withdrawAccount').value;
+  const amount = parseFloat(document.getElementById('withdrawAmount').value);
+  if (!account) { showToast('⚠️ অ্যাকাউন্ট নম্বর দিন!'); return; }
+  if (!amount || amount < 50) { showToast('⚠️ সর্বনিম্ন ৳50 উইথড্র করুন!'); return; }
+  if (amount > balance) { showToast('⚠️ পর্যাপ্ত ব্যালেন্স নেই!'); return; }
+  balance -= amount;
+  updateBalance();
+  showToast('✅ উইথড্র রিকোয়েস্ট পাঠানো হয়েছে! ২৪ ঘণ্টার মধ্যে পাবেন।');
+  document.getElementById('withdrawAccount').value = '';
+  document.getElementById('withdrawAmount').value = '';
+}
+
+// Toast
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 3000);
+}
+</script>
+</body>
+</html>
